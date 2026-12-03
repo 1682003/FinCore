@@ -1,10 +1,11 @@
-generator client {
-  provider = "prisma-client-js"
+﻿generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 enum UserRole {
@@ -199,3 +200,4 @@ model PaymentWebhookEvent {
   @@index([provider, receivedAt])
   @@index([processingStatus, receivedAt])
 }
+

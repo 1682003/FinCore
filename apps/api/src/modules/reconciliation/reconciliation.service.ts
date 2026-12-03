@@ -1,4 +1,4 @@
-﻿import { Prisma } from "@prisma/client";
+﻿import { Prisma } from "../../generated/prisma/client";
 
 type WalletInput = {
     id: string;
@@ -106,3 +106,4 @@ export function reconcileWallets(
         results
     };
 }
+

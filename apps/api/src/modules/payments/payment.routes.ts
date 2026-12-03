@@ -1,5 +1,5 @@
-import { Router, Request } from "express";
-import { Prisma } from "@prisma/client";
+﻿import { Router, Request } from "express";
+import { Prisma } from "../../generated/prisma/client";
 import { z } from "zod";
 import { prisma } from "../../config/database.js";
 import { verifyWebhookSignature } from "./webhook-security.js";
@@ -114,3 +114,4 @@ router.post("/:provider", async (req, res) => {
 });
 
 export default router;
+

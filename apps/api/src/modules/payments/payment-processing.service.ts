@@ -1,4 +1,4 @@
-import { Prisma } from "@prisma/client";
+﻿import { Prisma } from "../../generated/prisma/client";
 import { randomUUID } from "crypto";
 import { prisma } from "../../config/database.js";
 import { assertBalancedLedgerEntries } from "../../utils/ledger-validation.js";
@@ -203,3 +203,4 @@ export async function processPaymentEvent(
         throw error;
     }
 }
+

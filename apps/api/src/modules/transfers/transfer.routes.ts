@@ -1,6 +1,6 @@
 ﻿import { Router } from "express";
 import { prisma } from "../../config/database.js";
-import { Prisma } from "@prisma/client";
+import { Prisma } from "../../generated/prisma/client";
 import { authenticate } from "../../middleware/auth.js";
 import { z } from "zod";
 import { randomUUID } from "crypto";
@@ -305,6 +305,7 @@ router.get("/", async (_req, res) => {
 });
 
 export default router;
+
 
 
 

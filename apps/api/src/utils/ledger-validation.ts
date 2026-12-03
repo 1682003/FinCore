@@ -1,4 +1,4 @@
-﻿import { Prisma } from "@prisma/client";
+﻿import { Prisma } from "../generated/prisma/client";
 
 type LedgerEntryInput = {
     direction: "DEBIT" | "CREDIT";
@@ -50,3 +50,4 @@ export function assertBalancedLedgerEntries(
         }
     }
 }
+
