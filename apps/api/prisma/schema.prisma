@@ -182,3 +182,16 @@ model AuditLog {
   @@index([userId])
   @@index([createdAt])
 }
+
+model PaymentWebhookEvent {
+  id                String   @id @default(cuid())
+  provider          String
+  eventId           String
+  eventType         String
+  payload           Json
+  signatureVerified Boolean  @default(true)
+  receivedAt        DateTime @default(now())
+
+  @@unique([provider, eventId])
+  @@index([provider, receivedAt])
+}
