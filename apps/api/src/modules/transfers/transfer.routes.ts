@@ -4,6 +4,7 @@ import { Prisma } from "@prisma/client";
 import { authenticate } from "../../middleware/auth.js";
 import { z } from "zod";
 import { randomUUID } from "crypto";
+import { assertBalancedLedgerEntries } from "../../utils/ledger-validation.js";
 
 const router = Router();
 
@@ -50,6 +51,17 @@ router.post("/", async (req, res) => {
         if (existing) {
             if (existing.sender.userId !== auth.sub) {
                 return res.status(409).json({ error: "Idempotency key already used" });
+            }
+
+            const sameRequest =
+                existing.receiverWalletId === data.receiverWalletId &&
+                existing.amount.equals(amount) &&
+                (existing.description || "") === (data.description || "");
+
+            if (!sameRequest) {
+                return res.status(409).json({
+                    error: "Idempotency key was already used with different transfer details"
+                });
             }
 
             return res.json({
@@ -145,6 +157,18 @@ router.post("/", async (req, res) => {
                 }
             });
 
+            assertBalancedLedgerEntries([
+                {
+                    direction: "DEBIT",
+                    amount,
+                    currency: freshSender.currency
+                },
+                {
+                    direction: "CREDIT",
+                    amount,
+                    currency: receiver.currency
+                }
+            ]);
             const ledgerTransaction = await tx.ledgerTransaction.create({
                 data: {
                     reference: `FC-${randomUUID()}`,
@@ -281,3 +305,7 @@ router.get("/", async (_req, res) => {
 });
 
 export default router;
+
+
+
+
