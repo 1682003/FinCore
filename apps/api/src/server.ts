@@ -13,6 +13,7 @@ import walletRoutes from "./modules/wallets/wallet.routes.js";
 import beneficiaryRoutes from "./modules/beneficiaries/beneficiary.routes.js";
 import transferRoutes from "./modules/transfers/transfer.routes.js";
 import ledgerRoutes from "./modules/ledger/ledger.routes.js";
+import disputeRoutes from "./modules/disputes/dispute.routes.js";
 
 const app = express();
 
@@ -52,7 +53,7 @@ app.get("/api/v1", (_req, res) => {
     res.json({
         name: "FinCore Financial Platform",
         version: "1.0.0",
-        modules: ["auth", "customers", "wallets", "beneficiaries", "transfers", "ledger"]
+        modules: ["auth", "customers", "wallets", "beneficiaries", "transfers", "ledger", "disputes"]
     });
 });
 
@@ -64,7 +65,9 @@ app.use("/api/v1/wallets", walletRoutes);
 app.use("/api/v1/beneficiaries", beneficiaryRoutes);
 app.use("/api/v1/transfers", transferRoutes);
 app.use("/api/v1/ledger", ledgerRoutes);
+app.use("/api/v1/disputes", disputeRoutes);
 
 app.listen(PORT, () => {
     console.log(`FinCore API running on port ${PORT}`);
 });
+
