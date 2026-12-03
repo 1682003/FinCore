@@ -1,0 +1,184 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CUSTOMER
+  SUPPORT_AGENT
+  OPERATIONS_ANALYST
+  FINANCE_ADMIN
+  PLATFORM_ADMIN
+}
+
+enum WalletStatus {
+  ACTIVE
+  FROZEN
+  CLOSED
+}
+
+enum LedgerAccountType {
+  ASSET
+  LIABILITY
+  EQUITY
+  REVENUE
+  EXPENSE
+}
+
+enum EntryDirection {
+  DEBIT
+  CREDIT
+}
+
+enum TransferStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  REVERSED
+}
+
+enum DisputeStatus {
+  OPEN
+  UNDER_REVIEW
+  RESOLVED
+  REJECTED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         UserRole @default(CUSTOMER)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  wallets       Wallet[]
+  beneficiaries Beneficiary[]
+  auditLogs     AuditLog[]
+}
+
+model Wallet {
+  id        String       @id @default(cuid())
+  userId    String
+  currency  String       @default("INR")
+  balance   Decimal      @default(0) @db.Decimal(20, 2)
+  status    WalletStatus @default(ACTIVE)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  user              User       @relation(fields: [userId], references: [id])
+  sentTransfers     Transfer[] @relation("Sender")
+  receivedTransfers Transfer[] @relation("Receiver")
+
+  @@index([userId])
+}
+
+model Beneficiary {
+  id               String   @id @default(cuid())
+  userId           String
+  name             String
+  accountReference String
+  bankName         String?
+  currency         String   @default("INR")
+  isVerified       Boolean  @default(false)
+  createdAt        DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+model LedgerAccount {
+  id        String            @id @default(cuid())
+  code      String            @unique
+  name      String
+  type      LedgerAccountType
+  currency  String            @default("INR")
+  createdAt DateTime          @default(now())
+
+  entries LedgerEntry[]
+}
+
+model LedgerTransaction {
+  id             String   @id @default(cuid())
+  reference      String   @unique
+  description    String
+  idempotencyKey String?  @unique
+  createdAt      DateTime @default(now())
+
+  entries LedgerEntry[]
+}
+
+model LedgerEntry {
+  id            String         @id @default(cuid())
+  transactionId String
+  accountId     String
+  direction     EntryDirection
+  amount        Decimal        @db.Decimal(20, 2)
+  currency      String         @default("INR")
+  createdAt     DateTime       @default(now())
+
+  transaction LedgerTransaction @relation(fields: [transactionId], references: [id])
+  account     LedgerAccount     @relation(fields: [accountId], references: [id])
+
+  @@index([transactionId])
+  @@index([accountId])
+}
+
+model Transfer {
+  id               String         @id @default(cuid())
+  senderWalletId   String
+  receiverWalletId String
+  amount           Decimal        @db.Decimal(20, 2)
+  currency         String         @default("INR")
+  status           TransferStatus @default(PENDING)
+  idempotencyKey   String         @unique
+  description      String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  sender   Wallet    @relation("Sender", fields: [senderWalletId], references: [id])
+  receiver Wallet    @relation("Receiver", fields: [receiverWalletId], references: [id])
+  disputes Dispute[]
+
+  @@index([senderWalletId])
+  @@index([receiverWalletId])
+  @@index([status])
+}
+
+model Dispute {
+  id          String        @id @default(cuid())
+  transferId  String
+  reason      String
+  description String?
+  status      DisputeStatus @default(OPEN)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  transfer Transfer @relation(fields: [transferId], references: [id])
+
+  @@index([transferId])
+  @@index([status])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  action     String
+  resource   String
+  resourceId String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([createdAt])
+}
