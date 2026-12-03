@@ -1,5 +1,5 @@
-﻿import { describe, expect, it } from "vitest";
-import { Prisma } from "@prisma/client";
+import { describe, expect, it } from "vitest";
+import { Prisma } from "../src/generated/prisma/client";
 import { assertBalancedLedgerEntries } from "../src/utils/ledger-validation";
 
 describe("FinCore double-entry ledger validation", () => {
