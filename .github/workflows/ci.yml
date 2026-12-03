@@ -7,24 +7,33 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  api-build:
-    name: API Build
+  api:
+    name: API Tests, Prisma Validation and Build
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: apps/api
+    env:
+      DATABASE_URL: postgresql://fincore_app:test_password@localhost:5432/fincore
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: apps/api/package-lock.json
+
       - run: npm ci
+      - run: npx prisma validate
+      - run: npm test
       - run: npm run build
 
-  frontend-build:
+  frontend:
     name: Frontend Build
     runs-on: ubuntu-latest
     defaults:
@@ -32,24 +41,30 @@ jobs:
         working-directory: apps/web
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
+
       - run: npm ci
       - run: npm run build
 
   risk-tests:
-    name: Python Risk Tests
+    name: Python Risk Service Tests
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: services/risk
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: services/risk/requirements.txt
+
       - run: pip install -r requirements.txt
-      - run: pytest -v
+      - run: python -m pytest -v
