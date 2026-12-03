@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-const API = "http://localhost:4000/api/v1";
+const API = "/backend";
 
 type Item = Record<string, any>;
 
@@ -314,3 +314,4 @@ export default function Home() {
     </main>
   );
 }
+
