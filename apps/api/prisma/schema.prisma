@@ -190,8 +190,12 @@ model PaymentWebhookEvent {
   eventType         String
   payload           Json
   signatureVerified Boolean  @default(true)
+  processingStatus  String   @default("RECEIVED")
+  processingError   String?
+  processedAt       DateTime?
   receivedAt        DateTime @default(now())
 
   @@unique([provider, eventId])
   @@index([provider, receivedAt])
+  @@index([processingStatus, receivedAt])
 }
